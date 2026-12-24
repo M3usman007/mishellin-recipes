@@ -30,6 +30,8 @@ header h1 i{color:var(--sage);font-style:italic;font-weight:500}
 .bar{display:flex;gap:10px;flex:1 1 380px;max-width:620px}
 #search{flex:1 1 auto;height:48px;border-radius:999px;border:1px solid var(--line);padding:0 20px;background:var(--paper);font-size:16px}
 #sort{flex:none;height:48px;border-radius:999px;border:1px solid var(--line);padding:0 14px;background:var(--paper);font-size:16px}
+.signbtn{flex:none;height:48px;padding:0 18px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--mute);cursor:pointer;font-size:15px}
+body.owner .signbtn{background:var(--sage2);color:var(--sage);border-color:#c9d1bd}
 #sync{width:100%;font-size:13px;color:var(--mute);min-height:0;margin:0}
 #sync:empty{display:none}
 </style>
@@ -46,6 +48,7 @@ header h1 i{color:var(--sage);font-style:italic;font-weight:500}
       <option value="lo">Needs fixing first</option>
     </select>
   </div>
+  <button id="signin" class="signbtn" disabled>Owner sign in</button>
   <p id="sync" aria-live="polite"></p>
 </header>
 
@@ -151,7 +154,6 @@ body:not(.owner) .notes{display:none}
 .foot button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--mute);cursor:pointer}
 #rmsg{font-size:13.5px;color:var(--mute);min-height:1.2em;margin:0}
 </style>
-<footer class="foot"><span>Mishellin Recipes</span><button id="signin" disabled>Owner sign in</button></footer>
 <dialog id="dlg" aria-labelledby="dtitle">
   <div class="dh"><h3 id="dtitle">Reviews</h3><button id="dclose" aria-label="Close reviews">×</button></div>
   <div class="db">
