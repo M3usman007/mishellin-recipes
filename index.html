@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mishellin Recipes</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;1,500&family=Jost:wght@400;500&display=swap" rel="stylesheet">
+<style>
+:root,:root[data-theme=dark],:root[data-theme=light]{color-scheme:light;--bg:#efe8dc;--paper:#fbf8f2;--card:#fffdf9;--ink:#2d2924;--mute:#857a6c;--line:#ddd2c1;--rule:#ebe3d5;--sage:#6f7f5f;--sage2:#e3e7d9;--wheat:#d8b56a;--clay:#b8735d}
+*{box-sizing:border-box;min-width:0}[hidden]{display:none!important}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Jost,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:"Cormorant Garamond",Georgia,serif;font-weight:600;line-height:1.05;margin:0}
+button,input,select,textarea{font:inherit;color:inherit}
+button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--sage);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px 24px;padding:22px clamp(14px,3vw,36px) 18px}
+.brand{display:flex;align-items:center;gap:14px}
+.mark{width:44px;height:44px;flex:none}
+header h1{font-size:clamp(34px,4.5vw,52px)}
+header h1 i{color:var(--sage);font-style:italic;font-weight:500}
+.sub{color:var(--mute);margin:2px 0 0;font-size:14px}
+.bar{display:flex;gap:10px;flex:1 1 380px;max-width:620px}
+#search{flex:1 1 auto;height:48px;border-radius:999px;border:1px solid var(--line);padding:0 20px;background:var(--paper);font-size:16px}
+#sort{flex:none;height:48px;border-radius:999px;border:1px solid var(--line);padding:0 14px;background:var(--paper);font-size:16px}
+#sync{width:100%;font-size:13px;color:var(--mute);min-height:0;margin:0}
+#sync:empty{display:none}
+</style>
+<header>
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="24" cy="24" r="22" fill="none" stroke="#6f7f5f" stroke-width="1.2"/><path d="M24 11c-5 6-5 14 0 26 5-12 5-20 0-26Z" fill="#6f7f5f"/><path d="M24 37V15" stroke="#fbf8f2" stroke-width="1"/><path d="M14 30c4-1 7 0 10 4M34 30c-4-1-7 0-10 4" fill="none" stroke="#6f7f5f" stroke-width="1.2" stroke-linecap="round"/></svg>
+    <div><h1>Mishellin <i>Recipes</i></h1><p class="sub" id="count">The house collection</p></div>
+  </div>
+  <div class="bar">
+    <input id="search" type="search" placeholder="Search every recipe or ingredient" aria-label="Search every recipe or ingredient" autocomplete="off">
+    <select id="sort" aria-label="Sort recipes">
+      <option value="az">A to Z</option>
+      <option value="hi">Highest rated</option>
+      <option value="lo">Needs fixing first</option>
+    </select>
+  </div>
+  <p id="sync" aria-live="polite"></p>
+</header>
+
+<style>
+.stick{position:sticky;top:0;z-index:5;background:var(--bg);padding:0 clamp(8px,2vw,24px)}
+.tabwrap{position:relative}
+#tabs{display:flex;gap:4px;align-items:flex-end;padding-top:6px;overflow-x:auto;scrollbar-width:none;scroll-behavior:smooth;-webkit-overflow-scrolling:touch}
+#tabs::-webkit-scrollbar{display:none}
+.arr{position:absolute;bottom:4px;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:var(--paper);color:var(--ink);font-size:22px;line-height:1;cursor:pointer;z-index:2;box-shadow:0 4px 12px -6px rgba(60,45,25,.5)}
+#tl{left:0}#tr{right:0}
+.tabwrap.l::before,.tabwrap.r::after{content:"";position:absolute;top:0;bottom:0;width:56px;pointer-events:none;z-index:1}
+.tabwrap.l::before{left:0;background:linear-gradient(90deg,var(--bg),transparent)}
+.tabwrap.r::after{right:0;background:linear-gradient(270deg,var(--bg),transparent)}
+.tab{flex:1 0 auto;white-space:nowrap;min-height:48px;padding:6px 14px;border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;background:#e6ddcd;color:var(--mute);cursor:pointer;text-align:center;line-height:1.2}
+.tab small{margin-left:6px;font-size:12px;opacity:.75}
+.tab:hover{color:var(--ink)}
+.tab[aria-selected=true]{background:var(--paper);color:var(--ink);font-weight:500;min-height:54px;box-shadow:inset 0 3px 0 var(--sage)}
+#jump{display:flex;gap:8px;overflow-x:auto;padding:10px 14px;background:var(--paper);border:1px solid var(--line);border-top:0;border-bottom:1px solid var(--line);scrollbar-width:thin;-webkit-overflow-scrolling:touch}
+#jump:empty{display:none}
+.jp{flex:none;min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;white-space:nowrap;font-size:14px}
+.jp.on{background:var(--sage);color:#fff;border-color:var(--sage)}
+</style>
+<div class="stick" id="stick">
+  <div class="tabwrap" id="tabwrap"><button class="arr" id="tl" aria-label="Scroll tabs left" hidden>‹</button><nav id="tabs" role="tablist" aria-label="Categories"></nav><button class="arr" id="tr" aria-label="Scroll tabs right" hidden>›</button></div>
+  <nav id="jump" aria-label="Jump to a recipe"></nav>
+</div>
+
+<style>
+main{margin:0 clamp(8px,2vw,24px) 40px;background:var(--paper);border:1px solid var(--line);border-top:0;border-radius:0 0 14px 14px;padding:10px clamp(16px,3vw,44px) 40px}
+.chap{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap;padding:22px 0 6px}
+.chap h2{font-size:clamp(36px,4.5vw,56px)}
+.chap span{color:var(--mute)}
+.rec{padding:34px 0 30px;border-top:1px solid var(--line);scroll-margin-top:var(--sh,140px)}
+.rec:first-of-type{border-top:0}
+.rhead{display:flex;flex-wrap:wrap;align-items:flex-end;justify-content:space-between;gap:12px 24px;margin-bottom:20px}
+.rhead .cat{color:var(--sage);font-size:13.5px;font-weight:500;margin-bottom:4px}
+.rhead h3{font-size:clamp(30px,3.6vw,44px)}
+.rbox{display:grid;gap:6px;justify-items:end}
+@media(max-width:700px){.rbox{justify-items:start}}
+.rate{display:flex;flex-wrap:wrap;gap:5px}
+.rate button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;color:var(--mute);padding:0}
+.rate button.on{background:var(--sage2);color:var(--sage);border-color:#c9d1bd}
+.rate button.sel{background:var(--sage);color:#fff;border-color:var(--sage)}
+.rlabel{font-size:13px;color:var(--mute)}
+.rlabel.fix{color:var(--clay);font-weight:500}
+.cols{display:grid;grid-template-columns:minmax(260px,1fr) minmax(0,1.6fr);gap:22px}
+@media(max-width:820px){.cols{grid-template-columns:minmax(0,1fr)}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:20px 22px}
+.card h4{font-family:"Cormorant Garamond",serif;font-size:24px;font-weight:600;margin:0 0 8px}
+.solo .ing{columns:2 260px;column-gap:34px}
+.solo .ing li{break-inside:avoid}
+.scale{display:flex;align-items:center;gap:12px;margin:0 0 6px;font-size:14px;color:var(--mute)}
+.scale input{flex:1 1 140px;max-width:260px;accent-color:var(--sage);height:42px}
+.scale b{min-width:3em;color:var(--ink)}
+.ing{list-style:none;margin:0;padding:0}
+.ing button{all:unset;display:flex;gap:12px;width:100%;min-height:44px;align-items:center;cursor:pointer;box-sizing:border-box;border-bottom:1px dashed var(--line)}
+.ing button:focus-visible{outline:2px solid var(--sage)}
+.ing .q{font-weight:500;min-width:5.5em;flex:none;color:var(--sage)}
+.ing .done{text-decoration:line-through;opacity:.4}
+.ing .grp{padding:14px 0 2px;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;font-style:italic}
+ol.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:14px}
+ol.steps li{counter-increment:s;display:grid;grid-template-columns:34px minmax(0,1fr);gap:10px}
+ol.steps li::before{content:counter(s);width:30px;height:30px;border-radius:50%;background:var(--sage2);color:var(--sage);display:grid;place-items:center;font-size:14px;font-weight:500}
+.tips{margin-top:18px;padding:14px 16px;background:var(--sage2);border-radius:8px;font-size:15px}
+.tips p{margin:0 0 6px;font-weight:500;color:var(--sage)}
+.tips ul{margin:0;padding-left:1.1em;display:grid;gap:4px}
+.notes{margin-top:18px}
+.notes label{font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;font-style:italic;display:block;margin-bottom:6px}
+textarea{width:100%;min-height:90px;border:1px solid var(--line);border-radius:8px;padding:12px;background:var(--card);font-size:16px;resize:vertical}
+.saved{font-size:13px;color:var(--mute);min-height:1.3em}
+.empty{text-align:center;padding:80px 0;color:var(--mute);font-family:"Cormorant Garamond",serif;font-size:24px;font-style:italic}
+.toTop{display:block;margin:30px auto 0;min-height:44px;padding:0 20px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer}
+</style>
+<main id="book" aria-live="polite"></main>
+
+<style>
+.notes{margin-top:16px}
+.addnote{min-height:44px;padding:0 16px;border-radius:999px;border:1px dashed var(--line);background:transparent;cursor:pointer;color:var(--sage);font-weight:500}
+.notes.open .addnote{border:0;padding:0;min-height:36px;font-family:"Cormorant Garamond",serif;font-size:21px;font-weight:600;font-style:italic;color:var(--ink)}
+.notes:not(.open) .nbox{display:none}
+.revbtn{min-height:38px;padding:0 14px;border-radius:999px;border:1px solid var(--line);background:var(--card);cursor:pointer;font-size:14px;color:var(--ink)}
+.revbtn:hover{border-color:var(--sage)}
+dialog{border:1px solid var(--line);border-radius:16px;padding:0;width:min(560px,94vw);max-height:88vh;background:var(--paper);color:var(--ink)}
+dialog::backdrop{background:rgba(45,41,36,.45)}
+.dh{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:18px 22px;border-bottom:1px solid var(--line);background:var(--sage);color:#fff}
+.dh h3{font-size:26px;color:#fff}
+.dh button{width:44px;height:44px;border-radius:50%;border:0;background:rgba(255,255,255,.18);color:#fff;font-size:22px;cursor:pointer}
+.db{padding:18px 22px;display:grid;gap:16px;overflow:auto}
+#rlist{display:grid;gap:10px}
+.rv{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px 14px}
+.rv b{font-weight:500}.rv span{color:var(--sage);font-weight:500;margin-left:8px}
+.rv p{margin:6px 0 0}
+.rnone{color:var(--mute);font-style:italic;margin:0}
+.rf{display:grid;gap:10px;border-top:1px solid var(--line);padding-top:16px}
+.rf h4{font-family:"Cormorant Garamond",serif;font-size:22px;margin:0}
+.rf input,.rf textarea{width:100%;border:1px solid var(--line);border-radius:8px;padding:10px 12px;background:var(--card);font-size:16px}
+.rf input{height:46px}
+.send{min-height:46px;border-radius:999px;border:0;background:var(--sage);color:#fff;font-weight:500;cursor:pointer}
+body:not(.owner) .notes{display:none}
+.rate button:disabled{cursor:default}
+.rdel{float:right;min-height:32px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--clay);cursor:pointer;font-size:13px}
+.foot{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:0 clamp(14px,3vw,36px) 30px;color:var(--mute);font-size:14px}
+.foot button{min-height:40px;padding:0 16px;border-radius:999px;border:1px solid var(--line);background:var(--paper);color:var(--mute);cursor:pointer}
+#rmsg{font-size:13.5px;color:var(--mute);min-height:1.2em;margin:0}
+</style>
+<footer class="foot"><span>Mishellin Recipes</span><button id="signin" disabled>Owner sign in</button></footer>
+<dialog id="dlg" aria-labelledby="dtitle">
+  <div class="dh"><h3 id="dtitle">Reviews</h3><button id="dclose" aria-label="Close reviews">×</button></div>
+  <div class="db">
+    <div id="rlist"></div>
+    <form class="rf" id="rform">
+      <h4>Leave a review</h4>
+      <input id="rname" maxlength="40" placeholder="Your name" aria-label="Your name" autocomplete="name">
+      <div class="rate" id="rstars" aria-label="Your rating out of 10"></div>
+      <textarea id="rtext" maxlength="600" placeholder="What did you think?" aria-label="Your review"></textarea>
+      <button class="send" type="submit">Post review</button>
+      <p id="rmsg" aria-live="polite"></p>
+    </form>
+  </div>
+</dialog>
+
+<script src="config.js"></script>
+<script>
+{
+const CFG=window.MR_CFG||{};
+const CATS=["Chicken marinades","Chicken mains","Ground beef","Pasta","Carbs","Sides","Salads","Sauces & condiments","Desserts","Frostings & toppings"];
+const R=[
+{id:"mashed-potatoes",t:"Creamy parmesan mashed potatoes",c:"Carbs",ing:[[1,"","bag of potatoes (about 5 lb), peeled and cut into chunks"],[2,"","chicken stock cubes"],[1,"tbsp","salt, for the water"],[4,"tbsp","butter"],[0.75,"cup","milk"],[1,"tsp","dried thyme"],[0.5,"cup","grated parmesan"]],steps:["Put the potatoes in a large pot and cover with water. Add the salt and crumble in the stock cubes. Bring to a boil and cook for about 35 minutes, until very soft when poked with a fork.","Drain, put the potatoes back in the hot pot and let them sit for 5 minutes so the steam escapes.","Mash while hot.","Add the butter, milk and thyme, turn the heat back on low and stir until smooth and creamy.","Stir in the parmesan. Taste before adding more salt, because the stock cubes and parmesan are already salty."],tips:[]},
+{id:"glazed-carrots",t:"Brown sugar glazed carrots",c:"Sides",ing:[[5,"","carrots, peeled and cut on an angle"],[2,"tbsp","butter"],[null,"","salt and pepper"],[2,"","fresh thyme sprigs, whole"],[50,"g","brown sugar (golden yellow sugar)"],[0.5,"cup","chicken stock"]],steps:["Melt the butter in a pan over medium heat and add the carrots.","Once the butter is bubbling, add salt, pepper and the thyme sprigs. Cover and sweat for 3 minutes.","Stir in the brown sugar and chicken stock and bring to a low simmer.","Cover with the lid slightly open and simmer for 5 minutes, until the carrots are just tender.","Take the lid off and reduce for 5 to 10 minutes, stirring now and then, until glossy and glazed. Remove the thyme stems."],tips:["Watch the last few minutes closely. Once it gets syrupy the sugar can burn fast.","If the glaze gets too thick before the carrots are tender, add a splash of stock or water."]},
+{id:"corn-cheese",t:"Korean corn cheese",c:"Sides",ing:[[2,"cup","frozen corn"],[1,"tsp","neutral oil"],[2,"tbsp","mayonnaise"],[1,"tbsp","white sugar"],[1,"tbsp","butter"],[null,"","pinch of black pepper"],[1,"cup","shredded mozzarella"],[2,"tsp","honey, to drizzle (optional)"]],steps:["Heat the oil in your stainless pan over medium. Add the frozen corn straight from the freezer and stir for 5 to 7 minutes, until the water has cooked off and the pan is dry.","Turn to medium-low. Stir in the mayo, sugar, butter and pepper and cook for 1 to 2 minutes until glossy.","Turn to low, spread the mozzarella over the top and cover with a lid for 3 to 5 minutes until melted.","Drizzle with honey if you like and serve straight from the pan."],tips:["For a browned top, broil for 2 to 3 minutes instead of covering, if your pan's handle is all metal.","Frozen corn is less sweet than canned. Add a little more sugar or honey if it tastes plain.","Chopped crispy halal bacon mixed in is great."]},
+{id:"whipped-caramel",t:"Whipped salted caramel",c:"Frostings & toppings",ing:[[150,"g","caster sugar"],[200,"ml","whipping cream (35%)"],[15,"g","unsalted butter, diced"],[null,"","large pinch of flaky sea salt"]],steps:["Warm the cream in a small pot until it simmers, then turn off the heat. It must be hot when it goes in.","Cook the sugar dry in a stainless pot over medium-high, stirring now and then, until it is a dark coppery brown, like an old penny.","Off the heat, stir in the butter and salt.","Add the hot cream in 2 or 3 additions. It bubbles up hard, so stand back. Stir until smooth.","Pour into a wide, shallow container. Cool for 30 minutes, then chill for at least 4 hours, until thick like pudding.","Whip with an electric mixer on medium-high until it turns lighter and holds soft peaks. Use it right away."],tips:["Clumps while the sugar melts are normal. Keep cooking and they melt.","If it won't whip, it isn't cold enough. A double batch needs longer, so chill it overnight if you can.","If it is chilled too long and too firm, warm it very slightly, then whisk.","Rescue for runny caramel: fold it into whipped cream, or beat it into softened butter for a caramel buttercream."]},
+{id:"garlic-bread",t:"Garlic bread",c:"Sides",ing:[[0.5,"cup","butter, softened"],[[3,4],"","garlic cloves"],[1,"tbsp","fresh parsley"],[0.125,"tsp","salt"]],steps:[],tips:[]},
+{id:"cucumber-salad",t:"Cucumber salad",c:"Salads",ing:[[1,"","large cucumber"],[1,"","red onion"],[null,"","salt"],[null,"","pepper"],[null,"","vinegar"],[null,"","honey"],[null,"","chilli flakes"]],steps:[],tips:[]},
+{id:"corn-salad",t:"Corn salad",c:"Salads",ing:[[1,"cup","corn"],[0.5,"tbsp","butter"],[0.5,"tsp","chili powder"],[0.5,"tsp","paprika"],[0.25,"tsp","salt"],[null,"","feta or cotija cheese"],[null,"","chopped cilantro"],[1,"","red onion"]],steps:[],tips:[]},
+{id:"carrot-salad",t:"Carrot salad",c:"Salads",ing:[[null,"","carrots"],[null,"","green onions"],[null,"","garlic, grated"],[null,"","sesame seeds"],[null,"","sesame oil"],[null,"","soy sauce"],[null,"","rice vinegar"],[null,"","chilli oil"],[2,"tsp","salt"]],steps:[],tips:[]},
+{id:"chimichurri",t:"Chimichurri",c:"Sauces & condiments",ing:[[0.5,"cup","olive oil"],[2,"tbsp","vinegar"],[0.5,"cup","parsley"],[[3,4],"","garlic cloves"],[1,"","red chilli"],[0.75,"tsp","oregano"],[1,"tsp","salt"],[0.25,"tsp","pepper"]],steps:[],tips:["Your doc said \"½ olive oil\" with no unit, so ½ cup is assumed."]},
+{id:"herb-aioli",t:"Herb aioli",c:"Sauces & condiments",ing:[[null,"","mayo"],[0.5,"","jalapeño"],[null,"","parsley"],[null,"","garlic"],[null,"","lemon juice"]],steps:[],tips:[]},
+{id:"pickled-red-onion",t:"Pickled red onion",c:"Salads",ing:[[2,"","red onions"],[2,"","big thyme stems"],[2,"","garlic cloves"],[1,"tbsp","pepper"],[1,"tbsp","crushed pepper flakes"],[1.75,"cup","water"],[1.75,"cup","vinegar"],[0.333,"cup","sugar, plus a tiny bit more"],[2,"tsp","salt"]],steps:[],tips:[]},
+{id:"sumac-onion",t:"Sumac onion",c:"Salads",ing:[[1,"","large onion"],[2,"tsp","sumac"],[[1,2],"tbsp","lemon juice"],[1,"tbsp","olive oil"],[null,"","parsley"],[null,"","salt"]],steps:[],tips:[]},
+{id:"chocolate-cupcakes",t:"Chocolate cupcakes",c:"Desserts",ing:[[0.667,"cup","chocolate chips"],[0.667,"cup","cocoa powder"],[1.5,"cup","hot water"],[2,"tsp","espresso"],[1.5,"cup","flour"],[1.5,"cup","sugar"],[1,"tsp","salt"],[1,"tsp","baking soda"],[0.667,"cup","oil"],[4,"","eggs"],[2,"tsp","vinegar"],[2,"tsp","vanilla"]],steps:["Preheat the oven to 350°F / 180°C. Stir the hot water and espresso together.","Pour it over the chocolate chips and cocoa, let it sit for 2 minutes, then stir.","Add the flour, sugar, baking soda and salt.","Add the eggs, oil, vinegar and vanilla.","Fill the liners ¾ full and bake for 18 minutes."],tips:["Your doc didn't give units for the flour, sugar and oil, so cups are assumed."]},
+{id:"red-velvet-cake",t:"Red velvet cake",c:"Desserts",ing:[[275,"g","flour"],[18,"g","cornflour"],[14,"g","cocoa"],[0.5,"tsp","baking soda"],[1,"tsp","baking powder"],[0.5,"tsp","salt"],[86,"g","butter"],[141,"g","oil"],[344,"g","sugar"],[3,"","large eggs"],[1,"tbsp","vanilla extract"],[1.5,"tsp","vinegar"],[2,"tbsp","red food colouring"],[0.75,"cup","buttermilk"]],steps:["Preheat the oven to 160°C. Makes two 8-inch cakes.","Sift the flour, cornflour, cocoa, baking soda, baking powder and salt. Whisk well.","In another bowl, cream the butter, oil and sugar until light and creamy.","Add the eggs one by one.","Add the vanilla, vinegar and food colouring and mix well.","Gently fold in half the dry mix, then all the buttermilk, then the rest of the dry mix."],tips:["Your doc listed baking soda twice. The method uses baking powder too, so the second one is shown as baking powder.","No bake time was written down. Add it here once you know it."]},
+{id:"white-chocolate-mousse",t:"Vanilla white chocolate mousse",c:"Desserts",ing:[[95,"g","milk"],[1,"","vanilla bean (or 1 tsp vanilla)"],[4,"g","gelatin"],[125,"g","white chocolate"],[130,"g","whipping cream"]],steps:["Whip the cream to stiff peaks.","Heat the milk with the vanilla.","Add the gelatin and make sure it is fully dissolved.","Pour the mixture over the white chocolate.","Fold in the whipped cream half at a time, gently. Cover with cling film and chill."],tips:[]},
+{id:"caramel-frosting",t:"Caramel frosting",c:"Frostings & toppings",ing:[{h:"Caramel sauce"},[0.5,"cup","sugar"],[60,"g","butter"],[4,"tbsp","heavy cream"],{h:"Frosting"},[230,"g","butter"],[4,"cup","powdered sugar"],[0.5,"tsp","salt"],[0.5,"tbsp","cream"],[null,"","vanilla"],[0.167,"cup","of the caramel sauce"]],steps:["Heat a pot over medium and add the sugar half at a time, stirring gradually until smooth and amber. Turn off the heat.","Add the butter a piece at a time, then the cream. Pour into a separate container and let it cool.","Beat the butter until smooth, then alternate adding the sugar and cream.","Add the vanilla, salt and the caramel sauce."],tips:[]},
+{id:"chocolate-buttercream",t:"Chocolate buttercream",c:"Frostings & toppings",ing:[[56,"g","butter"],[118,"g","powdered sugar"],[10,"g","cocoa powder"],[0.5,"tsp","vanilla"],[null,"","salt"],[null,"","splash of milk"]],steps:[],tips:[]},
+{id:"cream-cheese-frosting",t:"Cream cheese frosting",c:"Frostings & toppings",ing:[[225,"g","butter"],[570,"g","powdered sugar"],[335,"g","cream cheese"],[1.5,"tsp","vanilla"],[1,"tbsp","lemon juice"]],steps:["Cream the butter until light and fluffy.","Add the sugar in 3 batches.","Add the cream cheese, vanilla and lemon. Don't overmix."],tips:[]},
+{id:"strawberry-compote",t:"Strawberry compote",c:"Frostings & toppings",ing:[[9,"oz","strawberries"],[50,"g","sugar"],[0.5,"tbsp","lemon juice"],[0.5,"tbsp","cornstarch"],[0.75,"tbsp","water"]],steps:[],tips:[]},
+{id:"biryani",t:"Chicken biryani",c:"Chicken mains",ing:[[null,"","oil"],[1,"","red onion"],[1,"","white onion"],[0.5,"tsp","ginger paste"],[0.5,"tsp","garlic paste"],[1,"tsp","green chilli paste"],[0.5,"tsp","turmeric"],[0.5,"tsp","chilli powder"],[0.5,"tsp","garam masala, plus a little to finish"],[0.5,"tsp","salt"],[1,"handful","mint and coriander, chopped"],[2,"","chicken drumsticks"],[3,"","chicken thighs"],[4,"tbsp","yoghurt"],[2,"cup","rice"],[3,"cup","water"],[1,"","lemon"]],steps:["Wash the rice and soak it for 20 minutes.","Heat oil in a pot and fry the red onion. Move it to a plate.","Add the white onion and cook until soft. Add the ginger, garlic and chilli paste and mix well.","Add the turmeric, chilli powder, garam masala, salt and a handful of chopped mint and coriander. Mix well.","Add the drumsticks, thighs and yoghurt. Cook on high heat, mixing often.","Add the water. When it boils, lower the heat and add the rice. Bring back to a boil, then lower the heat and mix slowly until cooked.","When you turn off the heat, add the lemon juice, a little garam masala, mint and the fried onion."],tips:[]},
+{id:"basmati-rice",t:"Plain basmati rice",c:"Carbs",ing:[[1,"cup","basmati rice"],[1.5,"cup","water"],[2,"tsp","butter"],[0.5,"tsp","salt"]],steps:["Rinse the rice in a sieve until the water runs mostly clear.","Put it in a pot with the water, butter and salt and bring to a boil.","Cover, turn the heat to low and cook for 12 minutes.","Turn off the heat and leave it covered for 10 minutes. Don't peek.","Fluff with a fork and serve."],tips:["Measure the rice and water with the same cup: 1 part rice to 1½ parts water.","As a main with toppings, make 2 cups rice to 3 cups water."]},
+{id:"yellow-rice",t:"Yellow rice",c:"Carbs",ing:[[1,"tbsp","butter"],[1,"","brown onion, diced"],[3,"","garlic cloves, minced"],[0.5,"tsp","turmeric"],[0.5,"tsp","cumin"],[0.5,"tsp","salt"],[1.333,"cup","rice"],[2,"cup","stock"]],steps:[],tips:[]},
+{id:"moroccan-chicken",t:"Moroccan chicken",c:"Chicken marinades",ing:[[2,"lb","chicken"],[2,"tbsp","olive oil"],[0.5,"cup","yoghurt"],[2,"tsp","paprika"],[2,"tsp","cumin"],[2,"tsp","salt"],[0.5,"tsp","onion powder"],[1,"tsp","ginger"],[0.5,"tsp","turmeric"],[[2,3],"tsp","garlic"],[2,"tbsp","parsley"],[2,"tbsp","cilantro"]],steps:[],tips:[]},
+{id:"honey-lime-chicken",t:"Honey lime chicken",c:"Chicken marinades",ing:[[1.5,"lb","chicken"],[1,"","lime (or ½ lemon)"],[2,"tbsp","honey"],[2,"tbsp","olive oil"],[3,"","garlic cloves, minced"],[0.5,"tsp","salt"],[0.5,"tsp","black pepper"],[1,"tsp","onion powder"],[1,"tsp","paprika"],[1,"tsp","cayenne"],[0.5,"tsp","chilli flakes"],[2,"tbsp","cilantro"]],steps:["Air fry for 20 minutes."],tips:[]},
+{id:"umma-chicken",t:"Umma's tandoori chicken",c:"Chicken marinades",ing:[[1,"","chicken breast"],[2,"tsp","Shan masala"],[1,"tsp","ginger garlic paste"],[2,"tsp","chilli powder"],[5,"tsp","yoghurt"],[2,"tsp","salt"],[null,"","drop of oil"]],steps:[],tips:[]},
+{id:"shawarma-chicken",t:"Spicy shawarma chicken",c:"Chicken marinades",ing:[[1.5,"lb","chicken"],[5,"tbsp","olive oil"],[2,"tbsp","harissa"],[1,"tbsp","tomato paste"],[2,"tsp","minced garlic"],[2,"tsp","allspice"],[1,"tsp","coriander"],[1,"tsp","paprika"],[1,"tsp","cumin"],[1,"tsp","salt"],[1,"tsp","sumac"],[0.25,"tsp","black pepper"],[0.25,"tsp","turmeric"]],steps:[],tips:[]},
+{id:"jalapeno-cilantro-chicken",t:"Jalapeño cilantro chicken",c:"Chicken marinades",ing:[[2,"lb","chicken"],[1,"","bunch of cilantro"],[2,"","jalapeños, seeded"],[1.5,"tsp","salt"],[1,"tsp","cumin"],[0.25,"tsp","black pepper"],[[4,6],"","garlic cloves"],[0.5,"cup","mayo"],[0.5,"cup","yoghurt"],[1,"","lime"]],steps:[],tips:[]},
+{id:"breaded-chicken",t:"Breaded chicken",c:"Chicken marinades",ing:[[null,"","chicken breast, sliced thin"],[1,"","bowl of milk"],[1,"","bowl of flour with a bit of salt"],[0.5,"cup","bread crumbs"],[2,"tsp","flour"],[1,"tbsp","parmesan"]],steps:["Slice the chicken breast thinly.","Mix the bread crumbs, flour and parmesan with a little salt.","Coat each piece in flour, then milk, then the bread crumb mix."],tips:[]},
+{id:"pesto-pasta",t:"Creamy pesto pasta",c:"Pasta",ing:[[300,"g","pasta"],[2,"tsp","salt"],[1,"","green pepper"],[1,"","red onion"],[6,"tbsp","pesto"],[0.5,"cup","pasta water"],[2,"cup","heavy cream"],[1.5,"tbsp","flour"],[1,"tbsp","garlic powder"],[1,"tbsp","oregano"],[null,"","fresh parsley"],[1,"tsp","black pepper"],[null,"","parmesan, to top"]],steps:["Sauté the green pepper and red onion over medium heat for 10 minutes with 1 tsp salt.","Add the pesto and pasta water, stir, and simmer for 5 minutes until the water has evaporated.","In a small bowl, whisk the flour with a little warm water.","Take the pan off the heat and gradually add the slurry.","Return to medium heat, add the cream and simmer for 5 to 10 minutes.","Add the garlic powder, oregano, parsley, pepper and the rest of the salt. Add the pasta and simmer for 5 minutes. Top with parmesan."],tips:[]},
+{id:"penne-arrabbiata",t:"Penne arrabbiata",c:"Pasta",ing:[[300,"g","penne"],[null,"","oil"],[8,"","parsley stems"],[1,"tbsp","chilli flakes"],[2,"tsp","garlic"],[1,"","can of whole tomatoes"],[2,"tsp","salt"],[null,"","fresh parsley"]],steps:["Heat oil in a skillet and add the parsley stems, chilli flakes and garlic. Fry for 2 minutes.","Add the whole canned tomatoes, rinsing the can into the pan. Add the salt, remove the parsley stems and crush the tomatoes.","Simmer for 15 minutes.","Add the pasta with some pasta water and finish cooking it in the sauce for a few minutes. Top with fresh parsley."],tips:[]},
+{id:"penne-alfredo",t:"Mushroom penne alfredo",c:"Pasta",ing:[[null,"","penne"],[null,"","mushrooms"],[null,"","shallots"],[null,"","garlic"],[null,"","parsley"],[null,"","chilli flakes"],[null,"","cream"],[1,"","chicken stock cube"],[null,"","oregano"],[null,"","basil"],[null,"","parmesan"]],steps:["Finely chop the shallot and fry in oil until translucent.","Add the garlic, then the mushrooms.","Add the parsley and chilli flakes.","Add the cream, stock cube, oregano and basil. Cook for 6 to 8 minutes.","Stir in some parmesan and toss with the penne."],tips:[]},
+{id:"rigatoni-basil",t:"Rigatoni basil pasta",c:"Pasta",ing:[[225,"g","rigatoni"],[2,"","garlic cloves"],[2,"tbsp","olive oil"],[[1,2],"handful","basil"],[2,"tbsp","tomato paste"],[0.5,"tsp","red pepper flakes"],[0.25,"cup","cream"],[1,"tbsp","butter"]],steps:["Cook the garlic in the oil.","Add the basil.","Add the tomato paste.","Add the pepper flakes, cream and butter, then toss with the rigatoni."],tips:[]},
+{id:"samosa-filling",t:"Samosa filling",c:"Chicken mains",ing:[[4,"","red onions"],[3,"","green chillies"],[null,"","curry leaves"],[2,"tsp","garlic"],[1,"","can of whole tomatoes"],[2,"tsp","salt"],[null,"","fresh parsley"]],steps:[],tips:["The last few lines match your arrabbiata, so they may have been copied by mistake. Double-check this list."]}
+];
+
+const $=i=>document.getElementById(i);
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const FR=[[0,""],[.125,"⅛"],[.25,"¼"],[1/3,"⅓"],[.5,"½"],[2/3,"⅔"],[.75,"¾"],[1,""]];
+function num(n,u){
+  if(["g","ml"].includes(u))return String(Math.round(n));
+  if(["oz","lb"].includes(u))return String(+n.toFixed(2));
+  let w=Math.floor(n+1e-9),f=n-w,b=FR[0],d=9;
+  for(const x of FR){const e=Math.abs(f-x[0]);if(e<d){d=e;b=x}}
+  if(d>.05)return String(+n.toFixed(2));
+  if(b[0]===1){w++;b=FR[0]}
+  return (w?w:"")+b[1]||"0";
+}
+function qty(q,u,s){
+  if(q==null)return "";
+  const v=Array.isArray(q)?num(q[0]*s,u)+"–"+num(q[1]*s,u):num(q*s,u);
+  const big=Array.isArray(q)?q[1]*s>1:q*s>1;
+  const unit=u==="cup"&&big?"cups":u==="handful"&&big?"handfuls":u;
+  return unit?v+" "+unit:v;
+}
+
+let S={cat:CATS[0],q:"",sort:"az"};
+const D={},SC={},chain={},timers={};
+let db=null;
+const byId=id=>R.find(r=>r.id===id);
+
+function shown(){
+  const q=S.q.trim().toLowerCase();
+  let a=q?R.filter(r=>r.t.toLowerCase().includes(q)||r.c.toLowerCase().includes(q)||r.ing.some(i=>Array.isArray(i)&&i[2].toLowerCase().includes(q))):R.filter(r=>r.c===S.cat);
+  const rv=r=>D[r.id]?.rating||0;
+  if(S.sort==="az")a.sort((x,y)=>x.t.localeCompare(y.t));
+  if(S.sort==="hi")a.sort((x,y)=>rv(y)-rv(x)||x.t.localeCompare(y.t));
+  if(S.sort==="lo")a.sort((x,y)=>(rv(x)||99)-(rv(y)||99)||x.t.localeCompare(y.t));
+  return a;
+}
+function showTab(){const b=document.querySelector('.tab[aria-selected="true"]'),t=$("tabs");if(b&&(b.offsetLeft<t.scrollLeft||b.offsetLeft+b.offsetWidth>t.scrollLeft+t.clientWidth))t.scrollTo({left:b.offsetLeft-t.clientWidth/2+b.offsetWidth/2});arrows()}
+function renderTabs(){
+  const n=c=>R.filter(r=>r.c===c).length;
+  $("tabs").innerHTML=CATS.map(c=>'<button class="tab" role="tab" data-c="'+esc(c)+'" aria-selected="'+(!S.q.trim()&&S.cat===c)+'">'+esc(c)+'<small>'+n(c)+'</small></button>').join("");
+}
+function ingHTML(r){
+  const s=SC[r.id]||1;
+  return r.ing.map((i,k)=>i.h?'<li class="grp">'+esc(i.h)+'</li>':'<li><button data-k="'+k+'"><span class="q">'+esc(qty(i[0],i[1],s))+'</span><span>'+esc(i[2])+'</span></button></li>').join("");
+}
+function rateHTML(id){
+  const r=D[id]?.rating||0;
+  return Array.from({length:10},(_,i)=>i+1).map(n=>'<button data-r="'+n+'" aria-pressed="'+(n===r)+'" class="'+(n===r?"sel":n<r?"on":"")+'" aria-label="Rate '+n+' out of 10"'+(isOwner?'':' disabled')+'>'+n+'</button>').join("");
+}
+function rateLabel(id){
+  const r=D[id]?.rating;
+  return r?"Chef’s rating "+r+"/10"+(isOwner&&r<7?" · needs fixing":""):"Not rated yet";
+}
+function recHTML(r){
+  const sc='<div class="scale"><label for="sc-'+r.id+'">Batch</label><input id="sc-'+r.id+'" data-scale type="range" min="0.5" max="4" step="0.5" value="'+(SC[r.id]||1)+'"><b>×'+(SC[r.id]||1)+'</b></div>';
+  const tips=r.tips.length?'<div class="tips"><p>Tips</p><ul>'+r.tips.map(s=>'<li>'+esc(s)+'</li>').join("")+'</ul></div>':'';
+  const has=!!(D[r.id]?.note||"").trim();
+  const notes='<div class="notes'+(has?' open':'')+'"><button class="addnote" data-addnote>'+(has?'Your notes':'+ Add a note')+'</button><div class="nbox"><textarea id="nt-'+r.id+'" data-note aria-label="Your notes for '+esc(r.t)+'" placeholder="What worked, what to change next time…"></textarea><div class="saved"></div></div></div>';
+  const body=r.steps.length
+   ?'<div class="cols"><div class="card"><h4>Ingredients</h4>'+sc+'<ul class="ing">'+ingHTML(r)+'</ul></div><div class="card"><h4>Method</h4><ol class="steps">'+r.steps.map(s=>'<li><span>'+esc(s)+'</span></li>').join("")+'</ol>'+tips+notes+'</div></div>'
+   :'<div class="card solo"><h4>Ingredients</h4>'+sc+'<ul class="ing">'+ingHTML(r)+'</ul>'+tips+notes+'</div>';
+  const rl=D[r.id]?.rating;
+  return '<article class="rec" id="'+r.id+'" data-id="'+r.id+'"><div class="rhead"><div>'+(S.q.trim()?'<div class="cat">'+esc(r.c)+'</div>':'')+'<h3>'+esc(r.t)+'</h3></div><div class="rbox"><div class="rate">'+rateHTML(r.id)+'</div><div class="rlabel'+(rl&&rl<7?' fix':'')+'">'+esc(rateLabel(r.id))+'</div><button class="revbtn" data-rev>'+revLabel(r.id)+'</button></div></div>'+body+'</article>';
+}
+let io=null;
+function render(){
+  try{localStorage.setItem("mr-state",JSON.stringify({cat:S.cat,sort:S.sort}))}catch(e){}
+  const a=shown(),q=S.q.trim();
+  renderTabs();showTab();
+  $("jump").innerHTML=a.map(r=>'<button class="jp" data-j="'+r.id+'">'+esc(r.t)+'</button>').join("");
+  $("book").innerHTML='<div class="chap"><h2>'+esc(q?"Search results":S.cat)+'</h2><span>'+a.length+(a.length===1?" recipe":" recipes")+'</span></div>'+
+    (a.length?a.map(recHTML).join("")+'<button class="toTop" id="toTop">Back to top</button>':'<p class="empty">'+(q?"Nothing matches that search.":"Nothing in "+esc(S.cat.toLowerCase())+" yet. Send one over and it goes here.")+'</p>');
+  a.forEach(r=>{const t=$("nt-"+r.id);if(t)t.value=D[r.id]?.note||""});
+  $("count").textContent="The house collection · "+R.length+" recipes";
+  setSH();
+  if(io)io.disconnect();
+  io=new IntersectionObserver(es=>{if(Date.now()<lock)return;for(const e of es)if(e.isIntersecting)setActive(e.target.id)},{rootMargin:"-"+(sh()+10)+"px 0px -60% 0px"});
+  document.querySelectorAll(".rec").forEach(el=>io.observe(el));
+}
+let lock=0;
+let fb=null,isOwner=false;const nchain={};
+function setActive(id){
+  const j=$("jump");let b=null;
+  j.querySelectorAll(".jp").forEach(x=>{const on=x.dataset.j===id;x.classList.toggle("on",on);if(on)b=x});
+  if(b)j.scrollTo({left:b.offsetLeft-j.clientWidth/2+b.offsetWidth/2,behavior:"smooth"});
+}
+function goTo(id){
+  const el=$(id);if(!el)return;
+  lock=Date.now()+1500;setActive(id);
+  scrollTo({top:el.getBoundingClientRect().top+scrollY-sh()-12,behavior:"smooth"});
+}
+const sh=()=>$("stick").offsetHeight;
+function arrows(){const t=$("tabs"),l=t.scrollLeft>2,r=t.scrollLeft+t.clientWidth<t.scrollWidth-2;$("tl").hidden=!l;$("tr").hidden=!r;$("tabwrap").classList.toggle("l",l);$("tabwrap").classList.toggle("r",r)}
+$("tabs").addEventListener("scroll",arrows,{passive:true});
+$("tl").addEventListener("click",()=>$("tabs").scrollBy({left:-$("tabs").clientWidth*.7}));
+$("tr").addEventListener("click",()=>$("tabs").scrollBy({left:$("tabs").clientWidth*.7}));
+const tro=new ResizeObserver(arrows);tro.observe($("tabs"));
+const RV={};let REVDOCS={},uid=null,userApi=null,revFor=null,revStars=0;
+function revLabel(id){
+  const a=RV[id]||[];
+  if(!a.length)return "Reviews";
+  const avg=a.reduce((s,x)=>s+x.stars,0)/a.length;
+  return "Reviews · "+(Math.round(avg*10)/10)+"/10 ("+a.length+")";
+}
+function setSH(){document.documentElement.style.setProperty("--sh",(sh()+12)+"px")}
+const ro=new ResizeObserver(setSH);ro.observe($("stick"));
+
+function saveRating(id){if(!fb||!isOwner)return;const r=D[id]?.rating||null;chain[id]=(chain[id]||Promise.resolve()).then(()=>fb.setDoc(fb.doc(fb.fs,"recipes",id),{rating:r,at:Date.now()})).catch(e=>{$("sync").textContent="Couldn't save rating ("+(e?.code||"error")+")"})}
+function saveNote(id,msg){if(!fb||!isOwner){if(msg)msg.textContent="Sign in as the owner to save notes.";return}if(msg)msg.textContent="Saving…";const n=D[id]?.note||"";nchain[id]=(nchain[id]||Promise.resolve()).then(()=>fb.setDoc(fb.doc(fb.fs,"notes",id),{note:n,at:Date.now()})).then(()=>{if(msg)msg.textContent="Saved"}).catch(e=>{if(msg)msg.textContent="Couldn't save ("+(e?.code||"error")+")"})}
+function refresh(){if(S.sort!=="az"&&!document.activeElement?.matches?.("textarea")){const y=scrollY;render();scrollTo(0,y);return}document.querySelectorAll(".rec").forEach(el=>{const id=el.id;paintRating(id);const n=$("nt-"+id);if(n&&document.activeElement!==n&&!timers[id]){n.value=D[id]?.note||"";if(n.value.trim()){const w=n.closest(".notes");if(!w.classList.contains("open")){w.classList.add("open");w.querySelector(".addnote").textContent="Your notes"}}}})}
+function ownerUI(){document.body.classList.toggle("owner",isOwner);$("signin").textContent=isOwner?"Sign out":"Owner sign in";const y=scrollY;render();scrollTo(0,y)}
+function paintRating(id){
+  const el=$(id);if(!el)return;
+  el.querySelector(".rate").innerHTML=rateHTML(id);
+  const l=el.querySelector(".rlabel"),r=D[id]?.rating;l.textContent=rateLabel(id);l.classList.toggle("fix",!!r&&r<7);
+}
+
+function starsHTML(){return Array.from({length:10},(_,i)=>i+1).map(n=>'<button type="button" data-s="'+n+'" class="'+(n===revStars?"sel":n<revStars?"on":"")+'" aria-pressed="'+(n===revStars)+'" aria-label="'+n+' out of 10">'+n+'</button>').join("")}
+function paintReviews(){
+  if(!revFor)return;
+  const a=(RV[revFor]||[]).slice().sort((x,y)=>y.at-x.at);
+  $("rlist").innerHTML=a.length?a.map(x=>'<div class="rv"><b>'+esc(x.name||"Someone")+'</b><span>'+esc(x.stars)+'/10</span>'+(isOwner?'<button class="rdel" data-del="'+esc(x.id)+'">Delete</button>':'')+(x.text?'<p>'+esc(x.text)+'</p>':'')+'</div>').join(""):'<p class="rnone">No reviews yet. Be the first.</p>';
+}
+function openReviews(id){
+  revFor=id;const r=byId(id);
+  $("dtitle").textContent=r.t;
+  revStars=0;$("rstars").innerHTML=starsHTML();$("rtext").value="";
+  try{$("rname").value=localStorage.getItem("mr-name")||""}catch(e){}
+  $("rmsg").textContent=fb?"":"Connecting…";
+  paintReviews();
+  try{$("dlg").showModal()}catch(e){$("dlg").setAttribute("open","")}
+}
+$("rlist").addEventListener("click",async e=>{const b=e.target.closest("[data-del]");if(!b||!isOwner||!fb)return;b.disabled=true;try{await fb.deleteDoc(fb.doc(fb.fs,"reviews",b.dataset.del))}catch(err){b.disabled=false;b.textContent="Couldn't delete"}});
+$("dclose").addEventListener("click",()=>$("dlg").close());
+$("dlg").addEventListener("click",e=>{if(e.target===$("dlg"))$("dlg").close()});
+$("rstars").addEventListener("click",e=>{const b=e.target.closest("[data-s]");if(!b)return;revStars=+b.dataset.s;$("rstars").innerHTML=starsHTML()});
+let posting=false;
+$("rform").addEventListener("submit",async e=>{
+  e.preventDefault();
+  const m=$("rmsg"),name=$("rname").value.trim(),text=$("rtext").value.trim();
+  if(!name){m.textContent="Add your name first.";return}
+  if(!revStars){m.textContent="Pick a rating from 1 to 10.";return}
+  if(!fb){m.textContent="Still connecting. Try again in a moment.";return}
+  if(posting)return;posting=true;m.textContent="Posting…";
+  try{await fb.addDoc(fb.collection(fb.fs,"reviews"),{recipe:revFor,name:name.slice(0,40),stars:revStars,text:text.slice(0,600),at:fb.serverTimestamp()});try{localStorage.setItem("mr-name",name)}catch(x){}m.textContent="Thanks, your review is posted.";$("rtext").value="";revStars=0;$("rstars").innerHTML=starsHTML()}
+  catch(err){m.textContent="Couldn't post ("+(err?.code||"error")+"). Try again."}
+  posting=false;
+});
+["rname","rtext"].forEach(i=>$(i).addEventListener("input",()=>{$("rmsg").textContent=""}));
+
+$("tabs").addEventListener("click",e=>{const b=e.target.closest(".tab");if(!b)return;S.cat=b.dataset.c;S.q="";$("search").value="";render();scrollTo({top:$("stick").offsetTop,behavior:"smooth"})});
+$("jump").addEventListener("click",e=>{const b=e.target.closest("[data-j]");if(b)goTo(b.dataset.j)});
+$("search").addEventListener("input",e=>{S.q=e.target.value;render()});
+$("sort").addEventListener("change",e=>{S.sort=e.target.value;render()});
+$("book").addEventListener("click",e=>{
+  if(e.target.id==="toTop"){scrollTo({top:$("stick").offsetTop,behavior:"smooth"});return}
+  const art=e.target.closest(".rec");if(!art)return;const id=art.dataset.id;
+  if(e.target.closest("[data-rev]")){openReviews(id);return}
+  const an=e.target.closest("[data-addnote]");
+  if(an){const box=an.parentElement;box.classList.toggle("open");if(box.classList.contains("open"))box.querySelector("textarea").focus();return}
+  const rb=e.target.closest(".rate [data-r]");
+  if(rb){if(!isOwner)return;const n=+rb.dataset.r;D[id]={...D[id],rating:D[id]?.rating===n?null:n};paintRating(id);saveRating(id);return}
+  const ib=e.target.closest("[data-k]");if(ib)ib.classList.toggle("done");
+});
+$("book").addEventListener("input",e=>{
+  const art=e.target.closest(".rec");if(!art)return;const id=art.dataset.id,r=byId(id);
+  if(e.target.matches("[data-scale]")){SC[id]=+e.target.value;e.target.nextElementSibling.textContent="×"+SC[id];const ul=art.querySelector(".ing"),done=[...ul.querySelectorAll(".done")].map(b=>b.dataset.k);ul.innerHTML=ingHTML(r);done.forEach(k=>ul.querySelector('[data-k="'+k+'"]')?.classList.add("done"))}
+  if(e.target.matches("[data-note]")){D[id]={...D[id],note:e.target.value};const m=e.target.nextElementSibling;m.textContent="Typing…";clearTimeout(timers[id]);timers[id]=setTimeout(()=>{delete timers[id];saveNote(id,m)},900)}
+});
+$("book").addEventListener("focusout",e=>{if(!e.target.matches("[data-note]"))return;const id=e.target.closest(".rec").dataset.id;if(timers[id]){clearTimeout(timers[id]);delete timers[id];saveNote(id,e.target.nextElementSibling)}});
+
+function start(){try{const d=JSON.parse(localStorage.getItem("mr-state")||"{}");if(d.cat)S.cat=d.cat;if(d.sort)S.sort=d.sort}catch(e){}if(!CATS.includes(S.cat))S.cat=CATS[0];$("sort").value=S.sort;render()}
+start();
+
+(async()=>{
+  $("sync").textContent="Loading ratings and reviews…";
+  const B="https://www.gstatic.com/firebasejs/10.12.2/";
+  let A,F,U;
+  try{[A,F,U]=await Promise.all([import(B+"firebase-app.js"),import(B+"firebase-firestore.js"),import(B+"firebase-auth.js")])}catch(e){$("sync").textContent="Couldn't reach the recipe database. Check your connection and refresh.";return}
+  const app=A.initializeApp(CFG),fs=F.getFirestore(app),auth=U.getAuth(app);
+  fb={fs,doc:F.doc,setDoc:F.setDoc,addDoc:F.addDoc,deleteDoc:F.deleteDoc,collection:F.collection,serverTimestamp:F.serverTimestamp};
+  if($("dlg").open)$("rmsg").textContent="";
+  const t=setTimeout(()=>{$("sync").textContent="Ratings can't be reached right now."},10000);
+  F.onSnapshot(F.collection(fs,"recipes"),snap=>{clearTimeout(t);$("sync").textContent="";snap.docs.forEach(d=>{const v=d.data();D[d.id]={...D[d.id],rating:+v.rating||null}});refresh()},e=>{clearTimeout(t);$("sync").textContent="Ratings couldn't load ("+(e?.code||"error")+")."});
+  F.onSnapshot(F.collection(fs,"reviews"),snap=>{for(const k in RV)delete RV[k];snap.docs.forEach(d=>{const v=d.data();if(typeof v.recipe!=="string")return;(RV[v.recipe]=RV[v.recipe]||[]).push({id:d.id,name:String(v.name||"").slice(0,40),stars:Math.max(1,Math.min(10,Math.round(+v.stars||0))),text:String(v.text||"").slice(0,600),at:v.at?.toMillis?.()||Date.now()})});document.querySelectorAll(".rec").forEach(el=>{const b=el.querySelector(".revbtn");if(b)b.textContent=revLabel(el.id)});paintReviews()},()=>{});
+  let unNotes=null;
+  U.onAuthStateChanged(auth,async u=>{
+    if(unNotes){unNotes();unNotes=null}
+    if(!u){isOwner=false;ownerUI();return}
+    try{await F.getDocs(F.query(F.collection(fs,"notes"),F.limit(1)));isOwner=true}catch(e){isOwner=false;await U.signOut(auth);$("sync").textContent="That account isn't the owner's, so it was signed out.";ownerUI();return}
+    ownerUI();
+    unNotes=F.onSnapshot(F.collection(fs,"notes"),snap=>{snap.docs.forEach(d=>{D[d.id]={...D[d.id],note:String(d.data().note||"")}});refresh()},()=>{});
+  });
+  $("signin").addEventListener("click",async()=>{if(auth.currentUser){await U.signOut(auth);return}try{await U.signInWithPopup(auth,new U.GoogleAuthProvider())}catch(e){$("sync").textContent="Sign-in didn't finish ("+(e?.code||"error")+")."}});
+  $("signin").disabled=false;
+})();
+}
+</script>
+</body>
+</html>
